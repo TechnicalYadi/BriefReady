@@ -53,8 +53,10 @@ function checkGoldenRule(result, name) {
     }
   });
   // No question may ask about something already confirmed.
+  // The cap is 10: the longest known request (restaurant app) needs 10,
+  // so nothing the engine generates is silently dropped.
   result.questions.forEach((q) => {
-    check(name + ': question list has at most 7 items', result.questions.length <= 7);
+    check(name + ': question list has at most 10 items', result.questions.length <= 10);
   });
 }
 
@@ -87,7 +89,11 @@ check('exactly 7 To Be Confirmed', official.totalPoints - official.greenCount ==
 check('green point is "Deliverable: a website"',
   official.confirmed.length === 1 && official.confirmed[0].label === 'Deliverable: a website',
   JSON.stringify(official.confirmed.map((p) => p.label)));
-check('readiness is 13% (1 of 8)', official.readiness === 13, 'got ' + official.readiness + '%');
+check('readiness is 14% (1 of 7 scored points; Definition of done not counted)',
+  official.readiness === 14, 'got ' + official.readiness + '%');
+check('score denominator excludes Definition of done',
+  official.readiness === Math.round((official.greenCount / (official.totalPoints - 1)) * 100),
+  'got ' + official.readiness + '% for ' + official.greenCount + '/' + official.totalPoints);
 const expectedQuestions = [
   'How many pages should the website have, and which pages?',
   'What must the website do? Please list the features it needs.',
@@ -130,6 +136,11 @@ check('budget is missing/unclear, not invented',
   sampleA.points.some((p) => p.id === 'budget' && p.status !== 'green'));
 check('a deadline question is asked', sampleA.questions.some((q) => /date do you need/i.test(q)));
 check('a budget question is asked', sampleA.questions.some((q) => /budget/i.test(q)));
+check('support question is asked (no longer dropped by the cap)',
+  sampleA.questions.some((q) => /after delivery/i.test(q)),
+  JSON.stringify(sampleA.questions));
+check('Sample A asks 9 questions', sampleA.questions.length === 9, 'got ' + sampleA.questions.length);
+check('readiness is 28% (5 of 18 scored points)', sampleA.readiness === 28, 'got ' + sampleA.readiness + '%');
 checkGoldenRule(sampleA, 'sampleA');
 
 section('Sample B — logo (blueprint section 14)');
@@ -146,6 +157,7 @@ check('deadline is yellow (2-3 days is not an exact date)',
 check('a style question is asked', sampleB.questions.some((q) => /What does "premium" mean/i.test(q)));
 check('a format question is asked', sampleB.questions.some((q) => /file format/i.test(q)));
 check('a budget question is asked', sampleB.questions.some((q) => /budget/i.test(q)));
+check('readiness is 18% (2 of 11 scored points)', sampleB.readiness === 18, 'got ' + sampleB.readiness + '%');
 checkGoldenRule(sampleB, 'sampleB');
 
 /* ------------------------------------------------------------------ */

@@ -137,3 +137,36 @@ hidden_files/briefready/
   tests/wiring-check.js — 60 static wiring assertions
   TEST-LOG-day1.md      — this file
 ```
+
+## Evening addendum — 2026-12-10, fixes 1–3 (before 19:00 IST finalize)
+
+Three checklist gaps fixed; design, animation and hosting untouched.
+
+1. **Section 9 was an empty shell.** It now renders the score inside the
+   brief itself: big "28% ready" + "5 of 19 points confirmed — the rest is
+   questions." (Sample A), "14% ready" / "1 of 8 points confirmed"
+   (official example). Same numbers also in the copy/download text.
+   Verified in a real browser (Playwright + system Chrome).
+2. **Readiness denominator.** The always-red "Definition of done" reminder
+   is no longer counted in the score, so the score can move on that point
+   alone. New honest numbers (old in brackets):
+   official 14% (13%), Sample A 28% (26%), Sample B 18% (17%);
+   test requests 25% / 27% / 27% / 17% / 47%. The printed fraction still
+   counts all points ("5 of 19"), only the % leaves DoD out.
+   Honest ceiling: 100% is still unreachable in practice for real inputs,
+   because the "detailed" gate adds always-red revisions / approval /
+   support points and the extractor has no stated-form detection for them.
+   Sample A ceiling rises 79% -> 83%; the "Everything is confirmed" line
+   still cannot appear for any real input. Do not claim 100% is reachable.
+3. **Question cap 7 -> 10.** Sample A now asks 9 questions, including the
+   support question ("Who looks after it after delivery, and for how long?")
+   that the cap used to drop. Longest known request (restaurant app) needs
+   10, so nothing the engine generates is silently dropped. Official
+   example still asks exactly 5.
+
+Tests after the fixes: run-tests.js **476 passed / 0 failed** (was 461;
+new checks pin the 14% / 28% / 18% scores, the DoD exclusion rule, the
+9-question Sample A list and the support question); wiring-check.js
+**62 passed / 0 failed** (was 60; two new ids scoreBig / scoreDetail).
+Real-browser smoke test: section 9, panel, question counts and copy text
+all match the unit-test numbers.

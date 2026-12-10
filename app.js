@@ -13,8 +13,10 @@
  *   3. Missing-decision check — fixed decision checklist; silence is
  *      reported plainly as a missing decision.
  *   4. Question builder — one polite question per open point, ranked
- *      scope first, content/dates next, style last. At most 7 questions:
- *      a client answers a short list more readily than twenty.
+ *      scope first, content/dates next, style last. At most 10 questions:
+ *      a client answers a short list more readily than twenty. The cap is
+ *      10 because the longest known request (the restaurant app) needs 10;
+ *      nothing the engine generates is silently dropped.
  *
  * SHORT-REQUEST RULE: for a one- or two-line request (under 3 statements
  * and only one confirmed point) BriefReady lists only the core decisions
@@ -668,17 +670,25 @@
       }
     }
 
-    // 15. Definition of done — always red, never a question (Round 1, §3)
+    // 15. Definition of done — always red, never a question (Round 1, §3).
+    // It is a reminder, not a decision, so it is NOT counted in the
+    // readiness score (see the score block below).
     addPoint({ id: 'definition-of-done', label: 'Definition of done', status: 'red',
-      quote: null, note: 'What "done" means is never stated.' });
+      quote: null, note: 'What "done" means is never stated. (A reminder — not counted in the readiness score.)' });
 
     /* ---- Pass 4 — ranked questions ---- */
     var questions = buildQuestions(points, styleWords, type);
 
     /* ---- readiness score ---- */
+    // The "Definition of done" point is a reminder, not a decision: it is
+    // always red, so it is NOT counted in the score denominator — otherwise
+    // the score could never reach 100% on that point alone. The point
+    // itself still shows in the brief (section 5) and in totalPoints;
+    // only the score leaves it out.
     var total = points.length;
     var green = points.filter(function (p) { return p.status === 'green'; }).length;
-    var readiness = total === 0 ? 0 : Math.round((green / total) * 100);
+    var scoredTotal = points.filter(function (p) { return p.id !== 'definition-of-done'; }).length;
+    var readiness = scoredTotal === 0 ? 0 : Math.round((green / scoredTotal) * 100);
 
     /* ---- sections for the brief ---- */
     var confirmed = points.filter(function (p) { return p.status === 'green'; });
@@ -752,7 +762,7 @@
     qs.forEach(function (q) {
       if (out.indexOf(q.text) === -1) out.push(q.text);
     });
-    return out.slice(0, 7);
+    return out.slice(0, 10);
   }
 
   function buildSummary(deliverable, context, purpose, green, total) {
@@ -834,6 +844,7 @@
     L.push('');
     L.push('9. BRIEF READINESS SCORE');
     L.push(state.readiness + '% ready — ' + state.greenCount + ' of ' + state.totalPoints + ' points confirmed.');
+    L.push('The "Definition of done" reminder is not counted in the score.');
     var gaps = state.points.filter(function (p) { return p.status !== 'green'; }).map(function (p) { return p.label; });
     if (gaps.length > 0) L.push('Still open: ' + gaps.join('; ') + '.');
     L.push('');
@@ -885,6 +896,12 @@
     $('readinessGaps').innerHTML = result.points.filter(function (p) { return p.status !== 'green'; })
       .map(function (p) { return '<li>' + escapeHtml(p.label) + '</li>'; }).join('') ||
       '<li>Nothing open — everything is confirmed.</li>';
+
+    // Section 9 — the same score, inside the brief itself (it was an
+    // empty shell before: heading and subtitle only, no number).
+    $('scoreBig').textContent = result.readiness + '% ready';
+    $('scoreDetail').textContent = result.greenCount + ' of ' + result.totalPoints +
+      ' points confirmed' + (result.greenCount === result.totalPoints ? ' — ready to send.' : ' — the rest is questions.');
 
     // Original request (beside the brief, section 8)
     $('originalText').textContent = result.original;
