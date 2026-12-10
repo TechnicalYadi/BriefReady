@@ -1088,6 +1088,10 @@
       currentResult = null;
       clearSaved();
       $('restoredNote').hidden = true;
+      // Reset the header score too, or the old % stays visible after Start fresh.
+      $('scoreValue').textContent = '—';
+      $('scoreFill').style.width = '0';
+      $('readinessGaps').innerHTML = '';
       $('requestInput').focus();
     });
 
