@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="BriefReady turns a vague client request into a clean brief — and refuses to guess. Paste a request, get confirmed requirements, unclear wording, missing decisions, and the questions to ask." />
+<link rel="icon" href="data:," />
+<title>BriefReady — vague request in, clean brief out</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<header class="site-head">
+  <div class="head-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">BR</span>
+      <div>
+        <h1>BriefReady</h1>
+        <p class="tagline">Vague request in, clean brief out. Nothing is invented.</p>
+      </div>
+    </div>
+    <div class="head-score" aria-live="polite">
+      <span class="head-score-label">Brief readiness</span>
+      <span class="head-score-value" id="scoreValue">—</span>
+    </div>
+  </div>
+  <div class="head-rule" aria-hidden="true"></div>
+</header>
+
+<main class="page">
+  <p class="intro">Paste a client’s request. BriefReady reads it line by line and shows what is
+    confirmed, what is unclear, and what is still missing — with the client’s own words as proof.
+    Everything runs in your browser. Nothing is uploaded.</p>
+
+  <section class="panel input-panel" aria-label="Paste a request">
+    <label class="field-label" for="requestInput">Paste the client’s request here</label>
+    <textarea id="requestInput" rows="6" placeholder="Example: Build a modern website quickly."
+      spellcheck="false"></textarea>
+    <p class="hint">One request at a time. Press Ctrl+Enter (or Cmd+Enter) to build the brief.</p>
+    <p class="error" id="inputError" hidden></p>
+    <div class="input-actions">
+      <button type="button" class="btn btn-primary" id="buildBtn">Build my brief</button>
+      <button type="button" class="btn btn-sample" id="sampleA">Try a sample — website</button>
+      <button type="button" class="btn btn-sample" id="sampleB">Try a sample — logo</button>
+      <button type="button" class="btn btn-ghost" id="clearBtn">Start fresh</button>
+    </div>
+    <p class="restored" id="restoredNote" hidden>Your last brief was restored from this device. Press “Start fresh” to clear it.</p>
+  </section>
+
+  <section id="results" class="results" hidden aria-live="polite">
+    <div class="actions-bar">
+      <button type="button" class="btn btn-primary" data-action="copy-brief">Copy brief</button>
+      <button type="button" class="btn" data-action="copy-questions">Copy questions</button>
+      <button type="button" class="btn" data-action="download">Download brief</button>
+    </div>
+
+    <div class="readiness" aria-label="Brief readiness score">
+      <div class="readiness-head">
+        <span>Brief readiness</span>
+        <span id="scoreNote">—</span>
+      </div>
+      <div class="readiness-track"><div class="readiness-fill" id="scoreFill"></div></div>
+      <p class="readiness-gaps-label">Still open:</p>
+      <ul class="readiness-gaps" id="readinessGaps"></ul>
+    </div>
+
+    <div class="brief-grid">
+      <div class="brief-col">
+        <section class="brief-section" aria-label="Project summary">
+          <h2><span class="sec-num">1</span> Project summary</h2>
+          <div id="summaryLines"></div>
+          <button type="button" class="add-line" data-target="summaryLines" data-section="summary">+ Add a line</button>
+        </section>
+
+        <section class="brief-section" aria-label="Confirmed requirements">
+          <h2><span class="sec-num">2</span> Confirmed requirements</h2>
+          <p class="sec-sub">Only what the client actually said — each line quotes their words.</p>
+          <div id="confirmedList"></div>
+          <button type="button" class="add-line" data-target="confirmedList" data-section="confirmed">+ Add a line</button>
+        </section>
+
+        <section class="brief-section" aria-label="Wishes, not yet confirmed">
+          <h2><span class="sec-num">3</span> Wishes — not yet confirmed</h2>
+          <p class="sec-sub">“Maybe” items. Kept apart, so nobody builds them for free by mistake.</p>
+          <div id="wishesList"></div>
+          <button type="button" class="add-line" data-target="wishesList" data-section="wishes">+ Add a line</button>
+        </section>
+
+        <section class="brief-section" aria-label="Unclear wording">
+          <h2><span class="sec-num">4</span> Unclear wording</h2>
+          <p class="sec-sub">Said, but the meaning is not defined.</p>
+          <div id="unclearList"></div>
+          <button type="button" class="add-line" data-target="unclearList" data-section="unclear">+ Add a line</button>
+        </section>
+
+        <section class="brief-section" aria-label="Decisions still missing">
+          <h2><span class="sec-num">5</span> Decisions still missing</h2>
+          <p class="sec-sub">Never said. It must be asked.</p>
+          <div id="missingList"></div>
+          <button type="button" class="add-line" data-target="missingList" data-section="missing">+ Add a line</button>
+        </section>
+
+        <section class="brief-section" aria-label="Deliverables checklist">
+          <h2><span class="sec-num">6</span> Deliverables checklist</h2>
+          <p class="sec-sub">Built only from confirmed items. Tick each one off as it is agreed.</p>
+          <div id="checklist"></div>
+          <button type="button" class="add-line" data-target="checklist" data-section="checklist">+ Add a deliverable</button>
+        </section>
+
+        <section class="brief-section" aria-label="Questions for the client">
+          <h2><span class="sec-num">7</span> Questions for the client</h2>
+          <p class="sec-sub">Scope first, then content and dates, style last. Ready to copy and send.</p>
+          <ol id="questionsList" class="questions"></ol>
+          <button type="button" class="add-line" data-target="questionsList" data-section="questions">+ Add a question</button>
+        </section>
+      </div>
+
+      <aside class="original-col" aria-label="Original request">
+        <section class="brief-section original-section">
+          <h2><span class="sec-num">8</span> Original request</h2>
+          <p class="sec-sub">The full pasted text, quoted unchanged. The proof of what the brief was built from.</p>
+          <blockquote id="originalText"></blockquote>
+        </section>
+        <section class="brief-section score-section" aria-label="Readiness score">
+          <h2><span class="sec-num">9</span> Brief readiness score</h2>
+          <p class="sec-sub">How much is confirmed, and how much is still missing. The gaps are listed above, beside the score — never hidden.</p>
+        </section>
+      </aside>
+    </div>
+
+    <div class="actions-bar actions-bottom">
+      <button type="button" class="btn btn-primary" data-action="copy-brief">Copy brief</button>
+      <button type="button" class="btn" data-action="copy-questions">Copy questions</button>
+      <button type="button" class="btn" data-action="download">Download brief</button>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <p>“BriefReady never guesses. If it is not in the request, it becomes a question.”</p>
+  <p class="foot-small">Rule-based reading, no AI service, no account, no upload. Saved briefs stay on this device only.</p>
+</footer>
+
+<script src="./vague-words.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
