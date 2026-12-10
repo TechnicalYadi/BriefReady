@@ -202,6 +202,36 @@ textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(195, 154,
 .results.reveal { animation: riseIn .7s var(--ease) both; }
 @keyframes riseIn { from { opacity: .2; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
+/* Staggered per-section reveal, CSS only. Fill is backwards (not both),
+ * so the hover lift on .brief-section still works after the reveal ends. */
+@keyframes sectionIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.results.reveal .actions-bar { animation: sectionIn .5s var(--ease) backwards; }
+.results.reveal .edit-hint { animation: sectionIn .5s var(--ease) .05s backwards; }
+.results.reveal .readiness { animation: sectionIn .55s var(--ease) .1s backwards; }
+.results.reveal .brief-col > .brief-section:nth-child(1) { animation: sectionIn .55s var(--ease) .15s backwards; }
+.results.reveal .brief-col > .brief-section:nth-child(2) { animation: sectionIn .55s var(--ease) .2s backwards; }
+.results.reveal .brief-col > .brief-section:nth-child(3) { animation: sectionIn .55s var(--ease) .25s backwards; }
+.results.reveal .brief-col > .brief-section:nth-child(4) { animation: sectionIn .55s var(--ease) .3s backwards; }
+.results.reveal .brief-col > .brief-section:nth-child(5) { animation: sectionIn .55s var(--ease) .35s backwards; }
+.results.reveal .brief-col > .brief-section:nth-child(6) { animation: sectionIn .55s var(--ease) .4s backwards; }
+.results.reveal .brief-col > .brief-section:nth-child(7) { animation: sectionIn .55s var(--ease) .45s backwards; }
+.results.reveal .original-col > .brief-section:nth-child(1) { animation: sectionIn .55s var(--ease) .3s backwards; }
+.results.reveal .original-col > .brief-section:nth-child(2) { animation: sectionIn .55s var(--ease) .35s backwards; }
+.results.reveal .actions-bottom { animation: sectionIn .5s var(--ease) .5s backwards; }
+
+/* edit hint + what the score means */
+.edit-hint {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  font-size: 14.5px;
+}
+.readiness-meaning { margin: 12px 0 0; font-size: 14.5px; color: var(--muted); }
+/* faint gold outline on hover, so editability is visible before the first click */
+[contenteditable]:hover { box-shadow: 0 0 0 2px rgba(195, 154, 43, .25); }
+
 .actions-bar {
   display: flex;
   flex-wrap: wrap;
@@ -462,7 +492,7 @@ textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(195, 154,
   .readiness-fill { transition: none; }
 }
 @media print {
-  .input-panel, .actions-bar, .add-line, .line-del, .site-foot { display: none !important; }
+  .input-panel, .actions-bar, .edit-hint, .add-line, .line-del, .site-foot { display: none !important; }
   body { background: #fff; }
   .brief-grid { grid-template-columns: 1fr; }
   .original-col { position: static; }
